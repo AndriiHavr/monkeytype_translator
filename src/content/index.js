@@ -1,0 +1,133 @@
+const WORD_SELECTOR = ".word, [data-ui-element='word']";
+const ACTIVE_SELECTOR =
+  ".word.active, [data-ui-element='word'][data-ui-active]";
+
+let settings = { ...MT_DEFAULTS };
+let wordsRoot;
+let wordsObserver;
+let activeIndex = 0;
+let previousActiveIndex = 0;
+let activeRecord;
+let scanFrame;
+const wordRecords = new Map();
+const popup = MTContentPopup.create({
+  getSettings: () => settings,
+  getWordsRoot: () => wordsRoot,
+});
+const translationQueue = MTTranslationQueue.create({
+  getSettings: () => settings,
+  getActiveRecord: () => activeRecord,
+  getActiveIndex: () => activeIndex,
+  onResult: showActiveResult,
+  scheduleScan,
+});
+
+init().catch(console.error);
+
+async function init() {
+  const stored = await chrome.storage.local.get("settings");
+  settings = { ...MT_DEFAULTS, ...(stored.settings || {}) };
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes.settings) return;
+    const previousSettings = settings;
+    settings = { ...MT_DEFAULTS, ...(changes.settings.newValue || {}) };
+    if (
+      previousSettings.from !== settings.from ||
+      previousSettings.to !== settings.to
+    ) {
+      translationQueue.clear();
+    }
+    popup.refresh();
+    scheduleScan();
+  });
+
+  const pageObserver = new MutationObserver(ensureWordsRoot);
+  pageObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
+  ensureWordsRoot();
+  popup.refresh();
+}
+
+function ensureWordsRoot() {
+  const nextRoot = document.querySelector("#words");
+  if (!nextRoot || nextRoot === wordsRoot) return;
+  wordsObserver?.disconnect();
+  wordsRoot = nextRoot;
+  wordsObserver = new MutationObserver(scheduleScan);
+  wordsObserver.observe(wordsRoot, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "data-ui-active", "data-ui-state"],
+  });
+  scheduleScan();
+}
+
+function scheduleScan() {
+  if (scanFrame) return;
+  scanFrame = requestAnimationFrame(() => {
+    scanFrame = undefined;
+    scanWords();
+  });
+}
+
+function scanWords() {
+  if (!wordsRoot?.isConnected) return ensureWordsRoot();
+  wordRecords.clear();
+  const elements = [...wordsRoot.querySelectorAll(WORD_SELECTOR)];
+  elements.forEach((element, position) => {
+    const index = Number.parseInt(element.dataset.wordindex ?? position, 10);
+    const word = normalizeWord(readWord(element));
+    if (word) wordRecords.set(index, { index, word, element });
+  });
+
+  const activeElement = wordsRoot.querySelector(ACTIVE_SELECTOR);
+  activeRecord = activeElement
+    ? [...wordRecords.values()].find(
+        (record) => record.element === activeElement,
+      )
+    : undefined;
+
+  if (!activeRecord) {
+    popup.hide();
+    return;
+  }
+
+  previousActiveIndex = activeIndex;
+  activeIndex = activeRecord.index;
+  if (activeIndex === 0 && previousActiveIndex > 0) {
+    translationQueue.clear();
+  }
+
+  for (const record of wordRecords.values()) translationQueue.enqueue(record);
+  showActiveResult();
+  translationQueue.process();
+}
+
+function showActiveResult() {
+  if (!activeRecord?.element.isConnected) return popup.hide();
+  const result = translationQueue.get(activeRecord.word);
+  if (!result?.primary) return popup.hide();
+  popup.show(activeRecord, result);
+}
+
+function readWord(element) {
+  const letters = [...element.querySelectorAll("letter")];
+  return letters.length
+    ? letters
+        .map((letter) => letter.dataset.char ?? letter.textContent ?? "")
+        .join("")
+    : element.textContent || "";
+}
+
+function normalizeWord(input) {
+  return String(input || "")
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, "")
+    .trim();
+}
+

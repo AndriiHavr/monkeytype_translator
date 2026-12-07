@@ -1,0 +1,36 @@
+:root { color-scheme: light dark; }
+
+body {
+  min-width: 300px;
+  margin: 0;
+  padding: 20px;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+h1 { margin: 0 0 16px; font-size: 18px; }
+label { display: grid; gap: 5px; margin: 12px 0; }
+
+select,
+button,
+input {
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+  border-radius: 7px;
+  font: inherit;
+}
+
+button { cursor: pointer; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.status { min-height: 42px; margin: 14px 0 0; opacity: 0.78; }
+.progress { height: 4px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, CanvasText 12%, transparent); }
+.progress > span { display: block; width: 0; height: 100%; background: #e2b714; transition: width 0.16s ease; }
+small { display: block; margin-top: 12px; opacity: 0.66; }
+.setting { margin: 16px 0; }
+.setting > span { display: block; margin-bottom: 6px; }
+.range-row,
+.color-row { display: flex; align-items: center; gap: 9px; }
+.color-row select { min-width: 100px; }
+input[type="range"] { flex: 1; padding-inline: 0; }
+input[type="color"] { width: 48px; height: 38px; padding: 3px; }
+.reset { flex: 1; }
+.color-reset { width: 100%; margin-top: 9px; }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monkeytype Translate Bubble</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <h1>Translate Bubble</h1>
+  <div class="row">
+    <label>Мова тексту
+      <select id="from">
+        <option value="en">English</option><option value="de">Deutsch</option>
+        <option value="fr">Français</option><option value="es">Español</option>
+        <option value="pl">Polski</option>
+      </select>
+    </label>
+    <label>Переклад
+      <select id="to">
+        <option value="uk">Українська</option><option value="en">English</option>
+        <option value="de">Deutsch</option><option value="fr">Français</option>
+        <option value="es">Español</option><option value="pl">Polski</option>
+      </select>
+    </label>
+  </div>
+  <div class="setting">
+    <span>Розмір перекладу: <output id="fontSizeValue">18 px</output></span>
+    <div class="range-row"><input id="fontSize" type="range" min="14" max="30" step="1" value="18"></div>
+  </div>
+  <div class="setting">
+    <span>Відстань над словом: <output id="popupDistanceValue">9 px</output></span>
+    <div class="range-row"><input id="popupDistance" type="range" min="2" max="30" step="1" value="9"></div>
+  </div>
+  <div class="setting">
+    <span>Фон підказки</span>
+    <div class="color-row"><input id="popupBackground" type="color" value="#333333"></div>
+    <button class="reset color-reset" id="resetBackground" type="button">Колір із теми</button>
+  </div>
+  <div class="setting">
+    <span>Колір перекладу</span>
+    <div class="color-row">
+      <input id="popupText" type="color" value="#eeeeee">
+      <select id="textStyle" aria-label="Стиль тексту">
+        <option value="normal">Звичайний</option>
+        <option value="bold">Жирний</option>
+        <option value="italic">Курсив</option>
+      </select>
+    </div>
+    <button class="reset color-reset" id="resetText" type="button">Колір із теми</button>
+  </div>
+  <button id="prepare" type="button">Підготувати локальний перекладач</button>
+  <div id="status" class="status" role="status"></div>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <small>Переклад працює на пристрої. Chrome може один раз завантажити мовний пакет.</small>
+  <script src="../shared/defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
