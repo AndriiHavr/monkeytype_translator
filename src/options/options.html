@@ -3,56 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Monkeytype Translate Bubble</title>
+  <title>Translate Bubble</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1>Translate Bubble</h1>
-  <div class="row">
-    <label>Мова тексту
-      <select id="from">
-        <option value="en">English</option><option value="de">Deutsch</option>
-        <option value="fr">Français</option><option value="es">Español</option>
-        <option value="pl">Polski</option>
-      </select>
-    </label>
-    <label>Переклад
-      <select id="to">
-        <option value="uk">Українська</option><option value="en">English</option>
-        <option value="de">Deutsch</option><option value="fr">Français</option>
-        <option value="es">Español</option><option value="pl">Polski</option>
-      </select>
-    </label>
-  </div>
-  <div class="setting">
-    <span>Розмір перекладу: <output id="fontSizeValue">18 px</output></span>
-    <div class="range-row"><input id="fontSize" type="range" min="14" max="30" step="1" value="18"></div>
-  </div>
-  <div class="setting">
-    <span>Відстань над словом: <output id="popupDistanceValue">9 px</output></span>
-    <div class="range-row"><input id="popupDistance" type="range" min="2" max="30" step="1" value="9"></div>
-  </div>
-  <div class="setting">
-    <span>Фон підказки</span>
-    <div class="color-row"><input id="popupBackground" type="color" value="#333333"></div>
-    <button class="reset color-reset" id="resetBackground" type="button">Колір із теми</button>
-  </div>
-  <div class="setting">
-    <span>Колір перекладу</span>
-    <div class="color-row">
-      <input id="popupText" type="color" value="#eeeeee">
-      <select id="textStyle" aria-label="Стиль тексту">
-        <option value="normal">Звичайний</option>
-        <option value="bold">Жирний</option>
-        <option value="italic">Курсив</option>
-      </select>
-    </div>
-    <button class="reset color-reset" id="resetText" type="button">Колір із теми</button>
-  </div>
-  <button id="prepare" type="button">Підготувати локальний перекладач</button>
-  <div id="status" class="status" role="status"></div>
-  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
-  <small>Переклад працює на пристрої. Chrome може один раз завантажити мовний пакет.</small>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1>Translate Bubble</h1>
+        <p id="extensionState">Працює на Monkeytype</p>
+      </div>
+      <label class="switch" title="Увімкнути або призупинити розширення">
+        <input id="enabled" type="checkbox" checked>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="sr-only">Розширення увімкнено</span>
+      </label>
+    </header>
+
+    <section class="panel" aria-labelledby="translationHeading">
+      <h2 id="translationHeading"><span class="section-mark">↓</span> Переклад</h2>
+      <div class="language-row">
+        <label>Мова тексту
+          <select id="from">
+            <option value="en">English</option><option value="uk">Українська</option><option value="de">Deutsch</option>
+            <option value="fr">Français</option><option value="es">Español</option>
+            <option value="pl">Polski</option>
+          </select>
+        </label>
+        <button id="swapLanguages" class="icon-button" type="button" title="Поміняти мови місцями" aria-label="Поміняти мови місцями">⇄</button>
+        <label>Переклад
+          <select id="to">
+            <option value="uk">Українська</option><option value="en">English</option>
+            <option value="de">Deutsch</option><option value="fr">Français</option>
+            <option value="es">Español</option><option value="pl">Polski</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="setting range-setting">
+        <span>Розмір перекладу <output id="fontSizeValue">18 px</output></span>
+        <input id="fontSize" type="range" min="14" max="30" step="1" value="18">
+      </label>
+      <label class="setting range-setting">
+        <span>Відстань над словом <output id="popupDistanceValue">9 px</output></span>
+        <input id="popupDistance" type="range" min="2" max="30" step="1" value="9">
+      </label>
+    </section>
+
+    <section class="panel" aria-labelledby="appearanceHeading">
+      <h2 id="appearanceHeading"><span class="section-mark">↓</span> Оформлення</h2>
+      <div class="appearance-grid">
+        <label>Фон
+          <input id="popupBackground" type="color" value="#333333">
+        </label>
+        <label>Текст
+          <input id="popupText" type="color" value="#eeeeee">
+        </label>
+        <div class="text-style" role="group" aria-label="Стиль тексту">
+          <button type="button" data-text-style="normal" title="Звичайний">A</button>
+          <button type="button" data-text-style="bold" title="Жирний"><strong>B</strong></button>
+          <button type="button" data-text-style="italic" title="Курсив"><em>I</em></button>
+        </div>
+      </div>
+      <button class="quiet-button" id="resetAppearance" type="button">Скинути оформлення</button>
+    </section>
+
+    <section class="status-panel">
+      <div class="status-copy">
+        <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Локальний перекладач</strong>
+          <p id="status" role="status">Перевіряємо стан…</p>
+        </div>
+      </div>
+      <button id="prepare" type="button">Підготувати</button>
+      <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    </section>
+  </main>
+
   <script src="../shared/defaults.js"></script>
   <script src="options.js"></script>
 </body>

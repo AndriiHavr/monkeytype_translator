@@ -1,4 +1,5 @@
 globalThis.MT_DEFAULTS = Object.freeze({
+  enabled: true,
   from: "en",
   to: "uk",
   urgentWindow: 20,

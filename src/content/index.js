@@ -9,6 +9,7 @@ let activeIndex = 0;
 let previousActiveIndex = 0;
 let activeRecord;
 let scanFrame;
+let lastThemeSignature;
 const wordRecords = new Map();
 const popup = MTContentPopup.create({
   getSettings: () => settings,
@@ -39,6 +40,10 @@ async function init() {
       translationQueue.clear();
     }
     popup.refresh();
+    if (!settings.enabled) {
+      translationQueue.clear();
+      popup.hide();
+    }
     scheduleScan();
   });
 
@@ -76,6 +81,11 @@ function scheduleScan() {
 
 function scanWords() {
   if (!wordsRoot?.isConnected) return ensureWordsRoot();
+  syncSiteTheme();
+  if (!settings.enabled) {
+    popup.hide();
+    return;
+  }
   wordRecords.clear();
   const elements = [...wordsRoot.querySelectorAll(WORD_SELECTOR)];
   elements.forEach((element, position) => {
@@ -107,7 +117,22 @@ function scanWords() {
   translationQueue.process();
 }
 
+function syncSiteTheme() {
+  const style = getComputedStyle(document.documentElement);
+  const siteTheme = {
+    background: style.getPropertyValue("--bg-color").trim(),
+    main: style.getPropertyValue("--main-color").trim(),
+    sub: style.getPropertyValue("--sub-color").trim(),
+    text: style.getPropertyValue("--text-color").trim(),
+  };
+  const signature = JSON.stringify(siteTheme);
+  if (signature === lastThemeSignature || !siteTheme.background || !siteTheme.main) return;
+  lastThemeSignature = signature;
+  chrome.storage.local.set({ siteTheme }).catch(() => {});
+}
+
 function showActiveResult() {
+  if (!settings.enabled) return popup.hide();
   if (!activeRecord?.element.isConnected) return popup.hide();
   const result = translationQueue.get(activeRecord.word);
   if (!result?.primary) return popup.hide();

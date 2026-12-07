@@ -1,7 +1,11 @@
 const fromEl = document.querySelector("#from");
 const toEl = document.querySelector("#to");
+const enabledEl = document.querySelector("#enabled");
+const extensionStateEl = document.querySelector("#extensionState");
+const swapLanguagesEl = document.querySelector("#swapLanguages");
 const prepareEl = document.querySelector("#prepare");
 const statusEl = document.querySelector("#status");
+const statusDotEl = document.querySelector("#statusDot");
 const progressEl = document.querySelector("#progress");
 const fontSizeEl = document.querySelector("#fontSize");
 const fontSizeValueEl = document.querySelector("#fontSizeValue");
@@ -9,16 +13,64 @@ const popupDistanceEl = document.querySelector("#popupDistance");
 const popupDistanceValueEl = document.querySelector("#popupDistanceValue");
 const backgroundEl = document.querySelector("#popupBackground");
 const textEl = document.querySelector("#popupText");
-const textStyleEl = document.querySelector("#textStyle");
-const resetBackgroundEl = document.querySelector("#resetBackground");
-const resetTextEl = document.querySelector("#resetText");
+const resetAppearanceEl = document.querySelector("#resetAppearance");
+const textStyleEls = [...document.querySelectorAll("[data-text-style]")];
+
 let settings = { ...MT_DEFAULTS };
+let siteTheme = {};
 
 init().catch(showError);
 
 async function init() {
-  const stored = await chrome.storage.local.get("settings");
+  const stored = await chrome.storage.local.get(["settings", "siteTheme"]);
   settings = { ...MT_DEFAULTS, ...(stored.settings || {}) };
+  siteTheme = stored.siteTheme || {};
+  applySiteTheme(siteTheme);
+  syncControls();
+  bindEvents();
+  await refreshStatus();
+}
+
+function bindEvents() {
+  enabledEl.addEventListener("change", async () => {
+    await saveSettings({ enabled: enabledEl.checked });
+    updateEnabledState();
+    await refreshStatus();
+  });
+  fromEl.addEventListener("change", saveAndRefresh);
+  toEl.addEventListener("change", saveAndRefresh);
+  swapLanguagesEl.addEventListener("click", async () => {
+    const from = fromEl.value;
+    fromEl.value = toEl.value;
+    toEl.value = from;
+    await saveAndRefresh();
+  });
+  prepareEl.addEventListener("click", prepareTranslator);
+  fontSizeEl.addEventListener("input", () => {
+    fontSizeValueEl.value = `${fontSizeEl.value} px`;
+    updateRangeProgress(fontSizeEl);
+    void saveSettings({ fontSize: Number(fontSizeEl.value) });
+  });
+  popupDistanceEl.addEventListener("input", () => {
+    popupDistanceValueEl.value = `${popupDistanceEl.value} px`;
+    updateRangeProgress(popupDistanceEl);
+    void saveSettings({ popupDistance: Number(popupDistanceEl.value) });
+  });
+  backgroundEl.addEventListener("input", () => saveSettings({ popupBackground: backgroundEl.value }));
+  textEl.addEventListener("input", () => saveSettings({ popupText: textEl.value }));
+  textStyleEls.forEach((button) => button.addEventListener("click", async () => {
+    await saveSettings({ textStyle: button.dataset.textStyle });
+    updateTextStyle();
+  }));
+  resetAppearanceEl.addEventListener("click", async () => {
+    await saveSettings({ popupBackground: null, popupText: null, textStyle: MT_DEFAULTS.textStyle });
+    setThemeSwatches();
+    updateTextStyle();
+  });
+}
+
+function syncControls() {
+  enabledEl.checked = settings.enabled;
   fromEl.value = settings.from;
   toEl.value = settings.to;
   fontSizeEl.value = settings.fontSize;
@@ -27,25 +79,54 @@ async function init() {
   popupDistanceValueEl.value = `${settings.popupDistance} px`;
   if (settings.popupBackground) backgroundEl.value = settings.popupBackground;
   if (settings.popupText) textEl.value = settings.popupText;
-  textStyleEl.value = settings.textStyle;
-  updateColorControls();
-  fromEl.addEventListener("change", saveAndRefresh);
-  toEl.addEventListener("change", saveAndRefresh);
-  prepareEl.addEventListener("click", prepareTranslator);
-  fontSizeEl.addEventListener("input", () => {
-    fontSizeValueEl.value = `${fontSizeEl.value} px`;
-    void saveSettings({ fontSize: Number(fontSizeEl.value) });
+  if (!settings.popupBackground || !settings.popupText) setThemeSwatches();
+  updateRangeProgress(fontSizeEl);
+  updateRangeProgress(popupDistanceEl);
+  updateTextStyle();
+  updateEnabledState();
+}
+
+function setThemeSwatches() {
+  if (!settings.popupBackground && /^#[\da-f]{6}$/i.test(siteTheme.background || ""))
+    backgroundEl.value = siteTheme.background;
+  if (!settings.popupText && /^#[\da-f]{6}$/i.test(siteTheme.text || ""))
+    textEl.value = siteTheme.text;
+}
+
+function updateEnabledState() {
+  document.body.classList.toggle("is-disabled", !settings.enabled);
+  extensionStateEl.textContent = settings.enabled ? "Працює на Monkeytype" : "Призупинено";
+  enabledEl.nextElementSibling.nextElementSibling.textContent = settings.enabled
+    ? "Розширення увімкнено"
+    : "Розширення вимкнено";
+}
+
+function updateTextStyle() {
+  textStyleEls.forEach((button) => {
+    const active = button.dataset.textStyle === settings.textStyle;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
-  popupDistanceEl.addEventListener("input", () => {
-    popupDistanceValueEl.value = `${popupDistanceEl.value} px`;
-    void saveSettings({ popupDistance: Number(popupDistanceEl.value) });
-  });
-  backgroundEl.addEventListener("input", () => saveSettings({ popupBackground: backgroundEl.value }));
-  textEl.addEventListener("input", () => saveSettings({ popupText: textEl.value }));
-  textStyleEl.addEventListener("change", () => saveSettings({ textStyle: textStyleEl.value }));
-  resetBackgroundEl.addEventListener("click", () => saveSettings({ popupBackground: null }));
-  resetTextEl.addEventListener("click", () => saveSettings({ popupText: null }));
-  await refreshStatus();
+}
+
+function updateRangeProgress(element) {
+  const min = Number(element.min);
+  const max = Number(element.max);
+  const progress = ((Number(element.value) - min) / (max - min)) * 100;
+  element.style.setProperty("--range-progress", `${progress}%`);
+}
+
+function applySiteTheme(theme) {
+  if (!theme) return;
+  const root = document.documentElement.style;
+  if (isCssColor(theme.background)) root.setProperty("--bg", theme.background);
+  if (isCssColor(theme.main)) root.setProperty("--main", theme.main);
+  if (isCssColor(theme.sub)) root.setProperty("--sub", theme.sub);
+  if (isCssColor(theme.text)) root.setProperty("--text", theme.text);
+}
+
+function isCssColor(value) {
+  return typeof value === "string" && value.length < 64 && CSS.supports("color", value);
 }
 
 async function saveAndRefresh() {
@@ -53,68 +134,75 @@ async function saveAndRefresh() {
   await refreshStatus();
 }
 
-function currentSettings() { return { ...settings, from: fromEl.value, to: toEl.value }; }
-
 async function saveSettings(update) {
   settings = { ...settings, ...update };
   await chrome.storage.local.set({ settings });
-  updateColorControls();
 }
 
-function updateColorControls() {
-  resetBackgroundEl.textContent = settings.popupBackground ? "Повернути колір із теми" : "Використовується колір із теми";
-  resetTextEl.textContent = settings.popupText ? "Повернути колір із теми" : "Використовується колір із теми";
-  resetBackgroundEl.disabled = !settings.popupBackground;
-  resetTextEl.disabled = !settings.popupText;
+function currentLanguages() {
+  return { sourceLanguage: fromEl.value, targetLanguage: toEl.value };
 }
 
 async function refreshStatus() {
   progressEl.style.width = "0";
-  if (!("Translator" in self)) {
-    statusEl.textContent = "Потрібен Google Chrome 138 або новіший.";
+  statusDotEl.className = "status-dot";
+  if (!settings.enabled) {
+    statusEl.textContent = "Переклад призупинено";
     prepareEl.disabled = true;
     return;
   }
-  const settings = currentSettings();
-  if (settings.from === settings.to) {
-    statusEl.textContent = "Оберіть різні мови.";
+  if (!("Translator" in self)) {
+    setStatus("Потрібен Chrome 138 або новіший", "error");
+    prepareEl.disabled = true;
+    return;
+  }
+  const languages = currentLanguages();
+  if (languages.sourceLanguage === languages.targetLanguage) {
+    setStatus("Оберіть різні мови", "error");
     prepareEl.disabled = true;
     return;
   }
   prepareEl.disabled = false;
-  const availability = await Translator.availability({ sourceLanguage: settings.from, targetLanguage: settings.to });
-  statusEl.textContent = availability === "available"
-    ? "Локальний перекладач готовий."
-    : "Мовний пакет ще потрібно підготувати.";
+  const availability = await Translator.availability(languages);
+  if (availability === "available") {
+    setStatus("Готовий до роботи", "ready");
+    prepareEl.textContent = "Готово";
+    prepareEl.disabled = true;
+  } else {
+    setStatus("Потрібно завантажити мовний пакет");
+    prepareEl.textContent = "Підготувати";
+  }
 }
 
 async function prepareTranslator() {
-  await saveAndRefresh();
   prepareEl.disabled = true;
-  statusEl.textContent = "Підготовка мовного пакета…";
+  setStatus("Підготовка мовного пакета…");
   try {
-    const settings = currentSettings();
     const translator = await Translator.create({
-      sourceLanguage: settings.from,
-      targetLanguage: settings.to,
+      ...currentLanguages(),
       monitor(monitor) {
         monitor.addEventListener("downloadprogress", (event) => {
           const percent = Math.round(event.loaded * 100);
           progressEl.style.width = `${percent}%`;
-          statusEl.textContent = `Завантаження мовного пакета: ${percent}%`;
+          setStatus(`Завантаження: ${percent}%`);
         });
-      }
+      },
     });
     translator.destroy?.();
     progressEl.style.width = "100%";
-    statusEl.textContent = "Локальний перекладач готовий.";
+    setStatus("Готовий до роботи", "ready");
+    prepareEl.textContent = "Готово";
   } catch (error) {
     showError(error);
-  } finally {
     prepareEl.disabled = false;
   }
 }
 
+function setStatus(message, state) {
+  statusEl.textContent = message;
+  statusDotEl.className = `status-dot${state ? ` is-${state}` : ""}`;
+}
+
 function showError(error) {
-  statusEl.textContent = `Не вдалося підготувати перекладач: ${error?.message || error}`;
+  setStatus(`Помилка: ${error?.message || error}`, "error");
 }
