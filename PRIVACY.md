@@ -1,38 +1,51 @@
-# Політика конфіденційності Translate Bubble
+# Translate Bubble Privacy Policy
 
-Останнє оновлення: 7 грудня 2026 року.
+Last updated: December 7, 2026.
 
-Translate Bubble обробляє слова, які відображаються під час тесту на сайті Monkeytype, виключно для показу перекладу користувачеві.
+Translate Bubble processes words displayed during typing tests on Monkeytype solely to show translations to the user.
 
-## Які дані обробляються
+## Data processed by the extension
 
-- слова, відображені на сторінці Monkeytype;
-- вибрані користувачем мовна пара та параметри оформлення;
-- локальний кеш готових перекладів;
-- останні кольори теми Monkeytype для оформлення меню розширення.
+The extension processes the following information locally:
 
-## Як використовуються дані
+- words displayed on the Monkeytype typing page;
+- the source and target languages selected by the user;
+- appearance and extension-state preferences;
+- a local cache of completed translations;
+- the most recently detected Monkeytype theme colors, used to style the extension interface and toolbar icon.
 
-Слова використовуються лише для локального перекладу та показу підказки над активним словом. Налаштування використовуються лише для роботи й оформлення розширення.
+## How the data is used
 
-## Зберігання та передавання
+Displayed words are used only to generate a local translation and show it above the active word. Settings are used only to control the behavior and appearance of the extension.
 
-Переклад, налаштування і кеш зберігаються локально у браузері користувача. Translate Bubble не має власного сервера, не передає дані розробнику, не продає їх і не використовує для реклами, аналітики або профілювання.
+Translate Bubble does not use this information for advertising, analytics, tracking, profiling, or any unrelated purpose.
 
-Для локального перекладу використовується вбудований Chrome Translator API. Chrome може один раз завантажити необхідний мовний пакет.
+## Storage and transmission
 
-## Треті сторони
+Translations, settings, theme colors, and cached results are stored locally in the user's browser through Chrome storage and IndexedDB.
 
-Розширення не передає користувацькі дані третім сторонам.
+Translate Bubble does not operate an external server and does not transmit typed words, settings, or cached translations to the developer. It does not sell user data or share it with advertising or analytics providers.
 
-## Видалення даних
+The extension uses Chrome's built-in Translator API for on-device translation. Chrome may download a language pack when a language pair is prepared, but the translation itself is performed locally by the browser.
 
-Користувач може видалити локальні дані, видаливши розширення або очистивши його дані в налаштуваннях Chrome.
+## Chrome permissions
 
-## Зміни політики
+Translate Bubble requests the `storage` permission. This permission is used only to save extension settings, the enabled or disabled state, and the most recently detected Monkeytype theme colors locally in the browser.
 
-У разі зміни способу обробки даних ця політика буде оновлена до публікації відповідної версії розширення.
+## Third parties
 
-## Контакт
+Translate Bubble does not send user data to third parties.
 
-Питання щодо конфіденційності можна створити у розділі Issues репозиторію проєкту на GitHub.
+## Data retention and deletion
+
+Locally stored settings and cached translations remain in the browser until they are cleared by the user or the extension is removed.
+
+Users can delete this data by uninstalling Translate Bubble or by clearing the extension's stored data in Chrome.
+
+## Changes to this policy
+
+If the extension's data-handling practices change, this policy will be updated before the corresponding version is published.
+
+## Contact
+
+Questions about this privacy policy can be submitted through the [GitHub Issues page](https://github.com/AndriiHavr/monkeytype_translator/issues).
