@@ -16,10 +16,11 @@
       <label class="switch" title="Увімкнути або призупинити розширення">
         <input id="enabled" type="checkbox" checked>
         <span class="switch-track" aria-hidden="true"></span>
-        <span class="sr-only">Розширення увімкнено</span>
+        <span id="enabledA11y" class="sr-only">Розширення увімкнено</span>
       </label>
     </header>
 
+    <div id="settingsContent" class="settings-content">
     <section class="panel" aria-labelledby="translationHeading">
       <h2 id="translationHeading"><span class="section-mark">↓</span> Переклад</h2>
       <div class="language-row">
@@ -79,9 +80,11 @@
       <button id="prepare" type="button">Підготувати</button>
       <div class="progress" aria-hidden="true"><span id="progress"></span></div>
     </section>
+    </div>
   </main>
 
   <script src="../shared/defaults.js"></script>
+  <script src="ui-state.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

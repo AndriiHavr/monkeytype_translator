@@ -14,6 +14,8 @@ const popupDistanceValueEl = document.querySelector("#popupDistanceValue");
 const backgroundEl = document.querySelector("#popupBackground");
 const textEl = document.querySelector("#popupText");
 const resetAppearanceEl = document.querySelector("#resetAppearance");
+const settingsContentEl = document.querySelector("#settingsContent");
+const enabledA11yEl = document.querySelector("#enabledA11y");
 const textStyleEls = [...document.querySelectorAll("[data-text-style]")];
 
 let settings = { ...MT_DEFAULTS };
@@ -94,11 +96,12 @@ function setThemeSwatches() {
 }
 
 function updateEnabledState() {
-  document.body.classList.toggle("is-disabled", !settings.enabled);
-  extensionStateEl.textContent = settings.enabled ? "Працює на Monkeytype" : "Призупинено";
-  enabledEl.nextElementSibling.nextElementSibling.textContent = settings.enabled
-    ? "Розширення увімкнено"
-    : "Розширення вимкнено";
+  MTOptionsUiState.apply(settings.enabled, {
+    body: document.body,
+    settingsContent: settingsContentEl,
+    stateText: extensionStateEl,
+    accessibleText: enabledA11yEl,
+  });
 }
 
 function updateTextStyle() {

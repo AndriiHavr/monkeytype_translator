@@ -28,6 +28,7 @@ init().catch(console.error);
 async function init() {
   const stored = await chrome.storage.local.get("settings");
   settings = { ...MT_DEFAULTS, ...(stored.settings || {}) };
+  applyEnabledState();
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes.settings) return;
@@ -40,10 +41,7 @@ async function init() {
       translationQueue.clear();
     }
     popup.refresh();
-    if (!settings.enabled) {
-      translationQueue.clear();
-      popup.hide();
-    }
+    applyEnabledState();
     scheduleScan();
   });
 
@@ -54,6 +52,13 @@ async function init() {
   });
   ensureWordsRoot();
   popup.refresh();
+}
+
+function applyEnabledState() {
+  document.documentElement.dataset.mtTranslateEnabled = String(settings.enabled);
+  if (settings.enabled) return;
+  translationQueue.clear();
+  popup.hide();
 }
 
 function ensureWordsRoot() {

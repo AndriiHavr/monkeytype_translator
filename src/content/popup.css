@@ -33,6 +33,10 @@
   will-change: opacity, transform;
 }
 
+:root[data-mt-translate-enabled="false"] #mt-translation-bubble {
+  display: none !important;
+}
+
 #mt-translation-bubble::after {
   content: "";
   position: absolute;

@@ -36,6 +36,12 @@ button { cursor: pointer; }
   padding: 18px;
 }
 
+.settings-content {
+  display: grid;
+  gap: 12px;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+
 .app-header {
   display: flex;
   align-items: center;
@@ -255,9 +261,11 @@ input[type="color"] {
 .switch input:checked + .switch-track::after { transform: translateX(21px); background: var(--bg); }
 .switch input:focus-visible + .switch-track { outline: 2px solid var(--main); outline-offset: 3px; }
 
-body.is-disabled .panel,
-body.is-disabled .status-panel { opacity: 0.55; }
-body.is-disabled .app-header { opacity: 1; }
+body.is-disabled .settings-content {
+  opacity: 0.42;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+}
 
 .sr-only {
   position: absolute;
