@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Monkeytype Translate Bubble",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "minimum_chrome_version": "138",
   "description": "Швидкий локальний переклад слів у Monkeytype без зовнішнього сервера.",
   "permissions": ["storage"],

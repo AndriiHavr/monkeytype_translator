@@ -50,6 +50,19 @@ async function init() {
     childList: true,
     subtree: true,
   });
+  const themeObserver = new MutationObserver(scheduleScan);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class", "style"],
+  });
+  if (document.head) {
+    themeObserver.observe(document.head, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ["href"],
+    });
+  }
   ensureWordsRoot();
   popup.refresh();
 }
@@ -134,6 +147,17 @@ function syncSiteTheme() {
   if (signature === lastThemeSignature || !siteTheme.background || !siteTheme.main) return;
   lastThemeSignature = signature;
   chrome.storage.local.set({ siteTheme }).catch(() => {});
+  syncThemeIcon(siteTheme.main);
+}
+
+function syncThemeIcon(mainColor) {
+  try {
+    chrome.runtime.sendMessage({ type: "sync-theme-icon", mainColor }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch {
+    // The default manifest icon remains active if the extension was reloaded.
+  }
 }
 
 function showActiveResult() {
