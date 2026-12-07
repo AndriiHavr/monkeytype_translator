@@ -24,6 +24,7 @@ let siteTheme = {};
 init().catch(showError);
 
 async function init() {
+  MTI18n.apply();
   const stored = await chrome.storage.local.get(["settings", "siteTheme"]);
   settings = { ...MT_DEFAULTS, ...(stored.settings || {}) };
   siteTheme = stored.siteTheme || {};
@@ -101,7 +102,7 @@ function updateEnabledState() {
     settingsContent: settingsContentEl,
     stateText: extensionStateEl,
     accessibleText: enabledA11yEl,
-  });
+  }, MTI18n.translate);
 }
 
 function updateTextStyle() {
@@ -150,36 +151,36 @@ async function refreshStatus() {
   progressEl.style.width = "0";
   statusDotEl.className = "status-dot";
   if (!settings.enabled) {
-    statusEl.textContent = "Переклад призупинено";
+    statusEl.textContent = MTI18n.translate("pausedStatus");
     prepareEl.disabled = true;
     return;
   }
   if (!("Translator" in self)) {
-    setStatus("Потрібен Chrome 138 або новіший", "error");
+    setStatus(MTI18n.translate("chromeRequired"), "error");
     prepareEl.disabled = true;
     return;
   }
   const languages = currentLanguages();
   if (languages.sourceLanguage === languages.targetLanguage) {
-    setStatus("Оберіть різні мови", "error");
+    setStatus(MTI18n.translate("chooseDifferentLanguages"), "error");
     prepareEl.disabled = true;
     return;
   }
   prepareEl.disabled = false;
   const availability = await Translator.availability(languages);
   if (availability === "available") {
-    setStatus("Готовий до роботи", "ready");
-    prepareEl.textContent = "Готово";
+    setStatus(MTI18n.translate("readyStatus"), "ready");
+    prepareEl.textContent = MTI18n.translate("doneButton");
     prepareEl.disabled = true;
   } else {
-    setStatus("Потрібно завантажити мовний пакет");
-    prepareEl.textContent = "Підготувати";
+    setStatus(MTI18n.translate("languagePackRequired"));
+    prepareEl.textContent = MTI18n.translate("prepareButton");
   }
 }
 
 async function prepareTranslator() {
   prepareEl.disabled = true;
-  setStatus("Підготовка мовного пакета…");
+  setStatus(MTI18n.translate("preparingStatus"));
   try {
     const translator = await Translator.create({
       ...currentLanguages(),
@@ -187,14 +188,14 @@ async function prepareTranslator() {
         monitor.addEventListener("downloadprogress", (event) => {
           const percent = Math.round(event.loaded * 100);
           progressEl.style.width = `${percent}%`;
-          setStatus(`Завантаження: ${percent}%`);
+          setStatus(MTI18n.translate("downloadingStatus", [String(percent)]));
         });
       },
     });
     translator.destroy?.();
     progressEl.style.width = "100%";
-    setStatus("Готовий до роботи", "ready");
-    prepareEl.textContent = "Готово";
+    setStatus(MTI18n.translate("readyStatus"), "ready");
+    prepareEl.textContent = MTI18n.translate("doneButton");
   } catch (error) {
     showError(error);
     prepareEl.disabled = false;
@@ -207,5 +208,5 @@ function setStatus(message, state) {
 }
 
 function showError(error) {
-  setStatus(`Помилка: ${error?.message || error}`, "error");
+  setStatus(MTI18n.translate("errorStatus", [String(error?.message || error)]), "error");
 }

@@ -1,38 +1,38 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Translate Bubble</title>
+  <title data-i18n="pageTitle">Translate Bubble for Monkeytype</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
       <div>
-        <h1>Translate Bubble</h1>
-        <p id="extensionState">Працює на Monkeytype</p>
+        <h1 data-i18n="pageTitle">Translate Bubble for Monkeytype</h1>
+        <p id="extensionState">Active on Monkeytype</p>
       </div>
-      <label class="switch" title="Увімкнути або призупинити розширення">
+      <label class="switch" title="Enable or pause the extension" data-i18n-title="extensionToggleTitle">
         <input id="enabled" type="checkbox" checked>
         <span class="switch-track" aria-hidden="true"></span>
-        <span id="enabledA11y" class="sr-only">Розширення увімкнено</span>
+        <span id="enabledA11y" class="sr-only">Extension enabled</span>
       </label>
     </header>
 
     <div id="settingsContent" class="settings-content">
     <section class="panel" aria-labelledby="translationHeading">
-      <h2 id="translationHeading"><span class="section-mark">↓</span> Переклад</h2>
+      <h2 id="translationHeading"><span class="section-mark">↓</span> <span data-i18n="translationHeading">Translation</span></h2>
       <div class="language-row">
-        <label>Мова тексту
+        <label><span data-i18n="sourceLanguage">Source language</span>
           <select id="from">
             <option value="en">English</option><option value="uk">Українська</option><option value="de">Deutsch</option>
             <option value="fr">Français</option><option value="es">Español</option>
             <option value="pl">Polski</option>
           </select>
         </label>
-        <button id="swapLanguages" class="icon-button" type="button" title="Поміняти мови місцями" aria-label="Поміняти мови місцями">⇄</button>
-        <label>Переклад
+        <button id="swapLanguages" class="icon-button" type="button" title="Swap languages" aria-label="Swap languages" data-i18n-title="swapLanguages" data-i18n-aria-label="swapLanguages">⇄</button>
+        <label><span data-i18n="targetLanguage">Translation</span>
           <select id="to">
             <option value="uk">Українська</option><option value="en">English</option>
             <option value="de">Deutsch</option><option value="fr">Français</option>
@@ -42,48 +42,49 @@
       </div>
 
       <label class="setting range-setting">
-        <span>Розмір перекладу <output id="fontSizeValue">18 px</output></span>
+        <span><span data-i18n="translationSize">Translation size</span> <output id="fontSizeValue">18 px</output></span>
         <input id="fontSize" type="range" min="14" max="30" step="1" value="18">
       </label>
       <label class="setting range-setting">
-        <span>Відстань над словом <output id="popupDistanceValue">9 px</output></span>
+        <span><span data-i18n="distanceAboveWord">Distance above word</span> <output id="popupDistanceValue">9 px</output></span>
         <input id="popupDistance" type="range" min="2" max="30" step="1" value="9">
       </label>
     </section>
 
     <section class="panel" aria-labelledby="appearanceHeading">
-      <h2 id="appearanceHeading"><span class="section-mark">↓</span> Оформлення</h2>
+      <h2 id="appearanceHeading"><span class="section-mark">↓</span> <span data-i18n="appearanceHeading">Appearance</span></h2>
       <div class="appearance-grid">
-        <label>Фон
+        <label><span data-i18n="backgroundLabel">Background</span>
           <input id="popupBackground" type="color" value="#333333">
         </label>
-        <label>Текст
+        <label><span data-i18n="textLabel">Text</span>
           <input id="popupText" type="color" value="#eeeeee">
         </label>
-        <div class="text-style" role="group" aria-label="Стиль тексту">
-          <button type="button" data-text-style="normal" title="Звичайний">A</button>
-          <button type="button" data-text-style="bold" title="Жирний"><strong>B</strong></button>
-          <button type="button" data-text-style="italic" title="Курсив"><em>I</em></button>
+        <div class="text-style" role="group" aria-label="Text style" data-i18n-aria-label="styleGroup">
+          <button type="button" data-text-style="normal" title="Regular" data-i18n-title="normalStyle">A</button>
+          <button type="button" data-text-style="bold" title="Bold" data-i18n-title="boldStyle"><strong>B</strong></button>
+          <button type="button" data-text-style="italic" title="Italic" data-i18n-title="italicStyle"><em>I</em></button>
         </div>
       </div>
-      <button class="quiet-button" id="resetAppearance" type="button">Скинути оформлення</button>
+      <button class="quiet-button" id="resetAppearance" type="button" data-i18n="resetAppearance">Reset appearance</button>
     </section>
 
     <section class="status-panel">
       <div class="status-copy">
         <span id="statusDot" class="status-dot" aria-hidden="true"></span>
         <div>
-          <strong>Локальний перекладач</strong>
-          <p id="status" role="status">Перевіряємо стан…</p>
+          <strong data-i18n="localTranslator">Local translator</strong>
+          <p id="status" role="status" data-i18n="checkingStatus">Checking status…</p>
         </div>
       </div>
-      <button id="prepare" type="button">Підготувати</button>
+      <button id="prepare" type="button" data-i18n="prepareButton">Prepare</button>
       <div class="progress" aria-hidden="true"><span id="progress"></span></div>
     </section>
     </div>
   </main>
 
   <script src="../shared/defaults.js"></script>
+  <script src="i18n.js"></script>
   <script src="ui-state.js"></script>
   <script src="options.js"></script>
 </body>

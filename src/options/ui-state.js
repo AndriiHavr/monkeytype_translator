@@ -1,12 +1,10 @@
 globalThis.MTOptionsUiState = (() => {
-  function apply(enabled, { body, settingsContent, stateText, accessibleText }) {
+  function apply(enabled, { body, settingsContent, stateText, accessibleText }, translate = (key) => key) {
     body.classList.toggle("is-disabled", !enabled);
     settingsContent.inert = !enabled;
     settingsContent.setAttribute("aria-disabled", String(!enabled));
-    stateText.textContent = enabled ? "Працює на Monkeytype" : "Призупинено";
-    accessibleText.textContent = enabled
-      ? "Розширення увімкнено"
-      : "Розширення вимкнено";
+    stateText.textContent = translate(enabled ? "stateWorking" : "statePaused");
+    accessibleText.textContent = translate(enabled ? "extensionEnabled" : "extensionDisabled");
   }
 
   return { apply };
